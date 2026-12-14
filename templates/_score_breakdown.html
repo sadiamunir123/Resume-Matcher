@@ -1,0 +1,25 @@
+{# How the final score was built: AI judgement + skills really found in the resume #}
+{% set demo = (c.provider or "").startswith("demo") %}
+<div class="panel breakdown">
+  <h4>How this score was calculated</h4>
+  <div class="breakdown-row">
+    <div class="bd-item">
+      <div class="bd-num">{{ c.ai_score if c.ai_score is not none else c.match_score }}%</div>
+      <div class="bd-lbl">{{ "Keyword score (skills 80% + experience 20%)" if demo else "AI fit score" }}</div>
+    </div>
+    <div class="bd-op">{{ "·" if demo else "+" }}</div>
+    <div class="bd-item">
+      <div class="bd-num">{{ c.skill_coverage if c.skill_coverage is not none else "—" }}{% if c.skill_coverage is not none %}%{% endif %}</div>
+      <div class="bd-lbl">Required skills found in the resume</div>
+    </div>
+    <div class="bd-op">{{ "→" if demo else "=" }}</div>
+    <div class="bd-item final">
+      <div class="bd-num">{{ c.match_score }}%</div>
+      <div class="bd-lbl">Final match</div>
+    </div>
+  </div>
+  {% if c.skill_coverage is not none and not demo %}
+  <p class="fine-print">Final = 70% AI judgement + 30% skill coverage. Skill coverage is checked in code against the
+  resume text, so a skill only counts as matched if the resume really mentions it.</p>
+  {% endif %}
+</div>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Login{% endblock %}
+{% block content %}
+<div class="admin-login-wrap">
+  <div class="form-card" style="margin:0;">
+    <div class="eyebrow">Recruiter access</div>
+    <h2>Log in to the admin panel</h2>
+    <p class="sub">Manage job postings and review AI-screened candidates.</p>
+
+    {% if error %}<div class="error-box">{{ error }}</div>{% endif %}
+
+    <form method="post" action="/admin/login">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <label>Username</label>
+      <input type="text" name="username" required autofocus>
+      <label>Password</label>
+      <input type="password" name="password" required>
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:26px;">Log in →</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

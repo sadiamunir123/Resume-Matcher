@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <div class="toolbar">
+    <div>
+      <div class="eyebrow">Recruiter dashboard</div>
+      <h2>Overview</h2>
+    </div>
+    <a href="/admin/jobs/new" class="btn btn-primary">+ Post a new job</a>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat-card"><div class="stat-num">{{ jobs|length }}</div><div class="stat-lbl">Total job postings</div></div>
+    <div class="stat-card"><div class="stat-num">{{ total_candidates }}</div><div class="stat-lbl">Resumes screened</div></div>
+    <div class="stat-card"><div class="stat-num">{{ avg_score }}%</div><div class="stat-lbl">Avg. match score</div></div>
+    <div class="stat-card"><div class="stat-num">{{ strong_fits }}</div><div class="stat-lbl">Strong fits found</div></div>
+  </div>
+
+  <div class="section-head" style="margin-top:20px;">
+    <h2>Job postings</h2>
+    <span class="count">{{ jobs|length }} total</span>
+  </div>
+
+  {% if jobs %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Role</th><th>Department</th><th>Candidates</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for job in jobs %}
+      <tr>
+        <td class="job-row-title">
+          <span class="status-dot {{ 'open' if job.is_active else 'closed' }}"></span>{{ job.title }}
+        </td>
+        <td>{{ job.department or "—" }}</td>
+        <td>{{ counts.get(job.id, 0) }}</td>
+        <td>{{ "Open" if job.is_active else "Closed" }}</td>
+        <td style="text-align:right; white-space:nowrap;">
+          <a href="/admin/jobs/{{ job.id }}/candidates" class="btn btn-ghost btn-sm">View candidates</a>
+          <a href="/admin/jobs/{{ job.id }}/edit" class="btn btn-ghost btn-sm">Edit</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">No jobs posted yet. Click "Post a new job" to get your first role live.</div>
+  {% endif %}
+
+  {% if recent %}
+  <div class="section-head"><h2>Recently screened</h2></div>
+  <table class="data-table">
+    <thead><tr><th>Candidate</th><th>Applied for</th><th>Score</th><th>Recommendation</th><th></th></tr></thead>
+    <tbody>
+      {% for c in recent %}
+      <tr>
+        <td>{{ c.name or "Unnamed" }}</td>
+        <td>{{ c.job.title }}</td>
+        <td><span class="score-pill" style="background: {{ 'rgba(69,224,196,0.12)' if c.match_score >= 80 else ('rgba(242,184,75,0.12)' if c.match_score >= 50 else 'rgba(242,104,92,0.12)') }}; color: {{ '#45e0c4' if c.match_score >= 80 else ('#f2b84b' if c.match_score >= 50 else '#f2685c') }};">{{ c.match_score }}%</span></td>
+        <td>{{ c.recommendation }}</td>
+        <td style="text-align:right;"><a href="/admin/candidates/{{ c.id }}" class="btn btn-ghost btn-sm">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</div>
+{% endblock %}

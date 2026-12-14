@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AI resume screener: match a resume to a job, see the score, matched and missing skills.">
+<title>{% block title %}ResumeMatch AI{% endblock %}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/css/style.css">
+{% block head %}{% endblock %}
+</head>
+<body>
+<nav class="topnav">
+  <a href="/" class="brand">
+    <span class="brand-mark">◈</span> ResumeMatch<span class="brand-accent">.AI</span>
+  </a>
+  <div class="nav-links">
+    <a href="/#jobs">Open Roles</a>
+    {% if request.session.get('is_admin') %}
+      <a href="/admin/dashboard">Admin Panel</a>
+      <form method="post" action="/admin/logout" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <button type="submit" class="nav-btn">Log out</button>
+      </form>
+    {% else %}
+      <a href="/admin/login" class="nav-btn">Recruiter Login</a>
+    {% endif %}
+  </div>
+</nav>
+{% if demo_mode %}
+<div class="demo-banner">Demo mode: scores come from offline keyword matching, not from an AI model. Uploaded resumes are stored on this demo server; use a sample or anonymised resume.</div>
+{% endif %}
+<main>
+{% block content %}{% endblock %}
+</main>
+<footer class="site-footer">
+  <span>ResumeMatch AI · FastAPI · SQLAlchemy · Gemini / Claude · hybrid AI + rule-based scoring</span>
+</footer>
+</body>
+</html>

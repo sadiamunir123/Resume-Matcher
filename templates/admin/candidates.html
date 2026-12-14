@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Candidates — {{ job.title }}{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <div class="toolbar">
+    <div>
+      <div class="eyebrow">{{ job.title }}</div>
+      <h2>Candidates ({{ candidates|length }})</h2>
+    </div>
+    <div style="display:flex; gap:10px;">
+      <a href="/admin/jobs/{{ job.id }}/export.csv" class="btn btn-ghost">⬇ Export CSV</a>
+      <a href="/admin/dashboard" class="btn btn-ghost">← Back</a>
+    </div>
+  </div>
+
+  <form method="get" class="filter-bar">
+    <input type="search" name="q" value="{{ filters.q }}" placeholder="Search name, email or skill">
+    <select name="status">
+      <option value="">All statuses</option>
+      {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if filters.status == s else '' }}>{{ s }}</option>{% endfor %}
+    </select>
+    <select name="min_score">
+      {% for v, lbl in [(0, 'Any score'), (50, '50%+'), (70, '70%+'), (80, '80%+ (Strong)')] %}
+      <option value="{{ v }}" {{ 'selected' if filters.min_score == v else '' }}>{{ lbl }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-ghost btn-sm">Filter</button>
+  </form>
+
+  {% if candidates %}
+  <table class="data-table">
+    <thead>
+      <tr><th>Candidate</th><th>Score</th><th>Skills found</th><th>Recommendation</th><th>Experience</th><th>Status</th><th>Applied</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for c in candidates %}
+      <tr>
+        <td>
+          <div style="font-weight:600;">{{ c.name or "Unnamed" }}</div>
+          <div style="color:var(--text-faint); font-size:0.8rem;">{{ c.email or "no email found" }}</div>
+        </td>
+        <td><span class="score-pill" style="background: {{ 'rgba(69,224,196,0.12)' if c.match_score >= 80 else ('rgba(242,184,75,0.12)' if c.match_score >= 50 else 'rgba(242,104,92,0.12)') }}; color: {{ '#45e0c4' if c.match_score >= 80 else ('#f2b84b' if c.match_score >= 50 else '#f2685c') }};">{{ c.match_score }}%</span></td>
+        <td>{{ c.skill_coverage ~ '%' if c.skill_coverage is not none else '—' }}</td>
+        <td>{{ c.recommendation }}</td>
+        <td>{{ c.experience_years }} yrs</td>
+        <td>{{ c.status }}</td>
+        <td>{{ c.created_at.strftime('%d %b %Y') }}</td>
+        <td style="text-align:right;"><a href="/admin/candidates/{{ c.id }}" class="btn btn-ghost btn-sm">View</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div class="empty-state">{{ "No candidates match these filters." if (filters.q or filters.status or filters.min_score) else "No candidates have applied to this role yet." }}</div>
+  {% endif %}
+</div>
+{% endblock %}

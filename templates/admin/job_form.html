@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ "Edit job" if job else "Post a new job" }}{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <div class="form-card">
+    <div class="eyebrow">{{ "Editing" if job else "New posting" }}</div>
+    <h2>{{ "Edit job" if job else "Post a new job" }}</h2>
+    <p class="sub">Candidates will be scored against the description and required skills below.</p>
+
+    <form method="post" action="{{ '/admin/jobs/' ~ job.id ~ '/edit' if job else '/admin/jobs/new' }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <label>Job title</label>
+      <input type="text" name="title" value="{{ job.title if job else '' }}" required>
+
+      <label>Department</label>
+      <input type="text" name="department" value="{{ job.department if job else '' }}" placeholder="e.g. Engineering">
+
+      <label>Location</label>
+      <input type="text" name="location" value="{{ job.location if job else '' }}" placeholder="e.g. Remote / Lahore, PK">
+
+      <label>Employment type</label>
+      <select name="employment_type">
+        {% set current = job.employment_type if job else 'Full-time' %}
+        {% for opt in ['Full-time', 'Part-time', 'Contract', 'Internship'] %}
+          <option value="{{ opt }}" {{ 'selected' if current == opt else '' }}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+
+      <label>Minimum years of experience</label>
+      <input type="number" name="min_experience" min="0" value="{{ job.min_experience if job else 0 }}">
+
+      <label>Job description</label>
+      <textarea name="description" rows="6" required placeholder="Paste the full job description here...">{{ job.description if job else '' }}</textarea>
+
+      <label>Required skills (comma separated)</label>
+      <input type="text" name="required_skills" value="{{ job.required_skills if job else '' }}" placeholder="e.g. Python, FastAPI, SQL, AWS">
+
+      {% if job %}
+      <label style="display:flex; align-items:center; gap:8px; margin-top:22px;">
+        <input type="checkbox" name="is_active" value="1" style="width:auto;" {{ 'checked' if job.is_active else '' }}>
+        Job is open for applications
+      </label>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:26px;">
+        {{ "Save changes" if job else "Publish job" }} →
+      </button>
+    </form>
+
+    {% if job %}
+    <form method="post" action="/admin/jobs/{{ job.id }}/delete" style="margin-top:14px;" onsubmit="return confirm('Delete this job and all its candidates? This cannot be undone.');">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <button type="submit" class="btn btn-danger btn-block">Delete this job</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

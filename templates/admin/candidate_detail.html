@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}{{ c.name or "Candidate" }} — {{ job.title }}{% endblock %}
+{% block content %}
+<div class="admin-shell">
+  <a href="/admin/jobs/{{ job.id }}/candidates" class="btn btn-ghost btn-sm" style="margin-bottom:20px;">← Back to candidates</a>
+
+  <div class="result-head">
+    <div class="gauge" style="--score: {{ c.match_score }}; --gauge-color: {{ '#45e0c4' if c.match_score >= 80 else ('#f2b84b' if c.match_score >= 50 else '#f2685c') }};">
+      <div class="gauge-inner">
+        <div class="score-num">{{ c.match_score }}%</div>
+        <div class="score-lbl">Match</div>
+      </div>
+    </div>
+    <div class="result-title">
+      <h2>{{ c.name or "Unnamed candidate" }}</h2>
+      <div class="applied-for">Applied for <strong>{{ job.title }}</strong> on {{ c.created_at.strftime('%d %b %Y') }}</div>
+      <span class="badge {{ 'strong' if c.recommendation == 'Strong Fit' else ('notfit' if c.recommendation == 'Not a Fit' else 'possible') }}">{{ c.recommendation }}</span>
+    </div>
+  </div>
+
+  <div class="panel" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px;">
+    <form method="post" action="/admin/candidates/{{ c.id }}/status" style="display:flex; align-items:center; gap:10px;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+      <label style="margin:0;">Status</label>
+      <select name="status" class="status-select" onchange="this.form.submit()">
+        {% for opt in statuses %}
+          <option value="{{ opt }}" {{ 'selected' if c.status == opt else '' }}>{{ opt }}</option>
+        {% endfor %}
+      </select>
+    </form>
+    <div style="display:flex; gap:10px;">
+      <a href="/admin/candidates/{{ c.id }}/resume" class="btn btn-ghost btn-sm">⬇ Original resume file</a>
+      <form method="post" action="/admin/candidates/{{ c.id }}/delete" onsubmit="return confirm('Delete this candidate record?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token(request) }}">
+        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+      </form>
+    </div>
+  </div>
+
+  {% include "_score_breakdown.html" %}
+
+  <div class="result-grid">
+    <div>
+      <div class="panel"><h4>AI Summary</h4><p>{{ c.ai_summary }}</p></div>
+      <div class="panel">
+        <h4>Matched skills</h4>
+        {% for s in c.matched_skills|csv_items %}<span class="skill-tag match">{{ s }}</span>{% endfor %}
+      </div>
+      <div class="panel">
+        <h4>Missing skills</h4>
+        {% for s in c.missing_skills|csv_items %}<span class="skill-tag miss">{{ s }}</span>{% else %}<p>No missing required skills.</p>{% endfor %}
+      </div>
+    </div>
+    <div>
+      <div class="panel">
+        <h4>Contact & profile</h4>
+        <div class="info-row"><span class="k">EMAIL</span><span class="v">{{ c.email or "—" }}</span></div>
+        <div class="info-row"><span class="k">PHONE</span><span class="v">{{ c.phone or "—" }}</span></div>
+        <div class="info-row"><span class="k">EXPERIENCE</span><span class="v">{{ c.experience_years }} yrs</span></div>
+        <div class="info-row"><span class="k">EDUCATION</span><span class="v">{{ c.education or "—" }}</span></div>
+        <div class="info-row"><span class="k">SCREENED BY</span><span class="v">{{ c.provider or "—" }}{% if c.processing_ms %} · {{ (c.processing_ms / 1000)|round(1) }} s{% endif %}</span></div>
+      </div>
+      <div class="panel"><h4>Experience summary</h4><p>{{ c.experience_summary }}</p></div>
+      <div class="panel">
+        <h4>Full resume text</h4>
+        <p style="white-space:pre-wrap; max-height:260px; overflow-y:auto; font-family: var(--font-mono); font-size:0.8rem;">{{ c.resume_text }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Your match score — {{ job.title }}{% endblock %}
+{% block content %}
+
+<div class="result-wrap">
+  <div class="eyebrow">Screening complete</div>
+
+  <div class="result-head">
+    <div class="gauge" style="--score: {{ c.match_score }}; --gauge-color: {{ '#45e0c4' if c.match_score >= 80 else ('#f2b84b' if c.match_score >= 50 else '#f2685c') }};">
+      <div class="gauge-inner">
+        <div class="score-num">{{ c.match_score }}%</div>
+        <div class="score-lbl">Match</div>
+      </div>
+    </div>
+    <div class="result-title">
+      <h2>{{ c.name or "Candidate" }}</h2>
+      <div class="applied-for">Applied for <strong>{{ job.title }}</strong></div>
+      <span class="badge {{ 'strong' if c.recommendation == 'Strong Fit' else ('notfit' if c.recommendation == 'Not a Fit' else 'possible') }}">
+        {{ c.recommendation }}
+      </span>
+    </div>
+  </div>
+
+  {% include "_score_breakdown.html" %}
+
+  <div class="result-grid">
+    <div>
+      <div class="panel">
+        <h4>AI Summary</h4>
+        <p>{{ c.ai_summary }}</p>
+      </div>
+      <div class="panel">
+        <h4>Matched skills</h4>
+        {% for s in c.matched_skills|csv_items %}
+          <span class="skill-tag match">{{ s }}</span>
+        {% else %}
+          <p>No direct skill overlaps detected.</p>
+        {% endfor %}
+      </div>
+      <div class="panel">
+        <h4>Missing / gap skills</h4>
+        {% for s in c.missing_skills|csv_items %}
+          <span class="skill-tag miss">{{ s }}</span>
+        {% else %}
+          <p>No major gaps found — nicely covered!</p>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h4>Extracted profile</h4>
+        <div class="info-row"><span class="k">EMAIL</span><span class="v">{{ c.email or "—" }}</span></div>
+        <div class="info-row"><span class="k">PHONE</span><span class="v">{{ c.phone or "—" }}</span></div>
+        <div class="info-row"><span class="k">EXPERIENCE</span><span class="v">{{ c.experience_years }} yrs</span></div>
+        <div class="info-row"><span class="k">EDUCATION</span><span class="v">{{ c.education or "—" }}</span></div>
+      </div>
+      <div class="panel">
+        <h4>Experience summary</h4>
+        <p>{{ c.experience_summary }}</p>
+      </div>
+      <div class="panel">
+        <h4>All detected skills</h4>
+        <div class="tag-list">
+          {% for s in c.skills|csv_items %}
+            <span class="skill-chip">{{ s }}</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <p class="fine-print">This score is an automated first screen to help recruiters prioritise, not a hiring decision.
+  Keep this page's link: it is private to you.</p>
+  <a href="/" class="btn btn-ghost">← Back to open roles</a>
+</div>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}ResumeMatch AI — Screen resumes against any job in seconds{% endblock %}
+{% block content %}
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">AI-powered screening</div>
+    <h1>Match every resume<br>to the job, <em>instantly</em>.</h1>
+    <p class="hero-sub">
+      Pick an open role, upload a resume, and get a recruiter-style read in seconds:
+      an AI fit score checked against the real skills in the resume, matched and missing skills,
+      and a clear recommendation.
+    </p>
+    <div class="hero-actions">
+      <a href="#jobs" class="btn btn-primary">Browse open roles →</a>
+      <a href="/admin/login" class="btn btn-ghost">Recruiter login</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="num">{{ total_screened }}</div>
+        <div class="lbl">RESUMES SCREENED</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">{{ jobs|length }}</div>
+        <div class="lbl">OPEN ROLES</div>
+      </div>
+      <div class="hero-stat">
+        <div class="num">{{ avg_seconds if avg_seconds is not none else "—" }}{% if avg_seconds is not none %}s{% endif %}</div>
+        <div class="lbl">AVG. SCREEN TIME</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scan-card">
+    <span class="scan-tag t1">92% match</span>
+    <span class="scan-tag t2">Strong Fit</span>
+    <div class="scan-sweep"></div>
+    <div class="doc-line w60"></div>
+    <div class="doc-line w90"></div>
+    <div class="doc-line w80"></div>
+    <div class="doc-line w40"></div>
+    <div class="doc-line w70"></div>
+    <div class="doc-line w90"></div>
+    <div class="doc-line w60"></div>
+    <div class="doc-line w80"></div>
+  </div>
+</section>
+
+<div class="section-head" id="jobs">
+  <h2>Open roles</h2>
+  <span class="count">{{ jobs|length }} active</span>
+</div>
+
+{% if jobs %}
+<div class="job-grid">
+  {% for job in jobs %}
+  <div class="job-card">
+    <div class="dept">{{ job.department or "General" }}</div>
+    <h3>{{ job.title }}</h3>
+    <div class="meta">
+      <span>📍 {{ job.location or "Remote" }}</span>
+      <span>🕒 {{ job.employment_type }}</span>
+      <span>📈 {{ job.min_experience }}+ yrs</span>
+    </div>
+    <p class="desc">{{ job.description }}</p>
+    <div class="tag-list">
+      {% for skill in job.required_skills.split(',')[:5] %}
+        {% if skill.strip() %}<span class="skill-chip">{{ skill.strip() }}</span>{% endif %}
+      {% endfor %}
+    </div>
+    <a href="/jobs/{{ job.id }}/apply" class="btn btn-primary btn-sm" style="margin-top:14px;">Apply & get scored →</a>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">No open roles yet — check back soon, or log in as a recruiter to post one.</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Apply — {{ job.title }}{% endblock %}
+{% block content %}
+
+<div class="form-card">
+  <div class="eyebrow">Applying for</div>
+  <h2>{{ job.title }}</h2>
+  <p class="sub">{{ job.department or "General" }} · {{ job.location or "Remote" }} · {{ job.min_experience }}+ yrs experience</p>
+
+  {% if error %}
+  <div class="error-box">{{ error }}</div>
+  {% endif %}
+
+  <form id="apply-form" action="/jobs/{{ job.id }}/apply" method="post" enctype="multipart/form-data">
+    <label>Your resume (PDF, DOCX, or TXT — max 8MB)</label>
+    <div class="dropzone" id="dropzone">
+      <div class="dz-icon">⇪</div>
+      <div class="dz-text">Click to upload or drag & drop</div>
+      <div class="dz-sub">PDF · DOCX · TXT</div>
+      <input type="file" name="resume" id="resume-input" accept=".pdf,.docx,.txt" required>
+    </div>
+    <div class="file-chosen" id="file-chosen"></div>
+
+    <p class="fine-print">Your resume is stored only so the recruiter for this role can review it.</p>
+    <button type="submit" class="btn btn-primary btn-block" style="margin-top:18px;" id="submit-btn">
+      Screen my resume with AI →
+    </button>
+    <div class="processing-overlay" id="processing">
+      <div class="spinner"></div>
+      <span>The AI is reading your resume and scoring it against this role…</span>
+    </div>
+  </form>
+</div>
+
+<script src="/static/js/main.js"></script>
+{% endblock %}
