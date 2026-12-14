@@ -10,3 +10,4 @@ uploads/*
 .pytest_cache/
 tests/
 docs/
+.streamlit/secrets.toml

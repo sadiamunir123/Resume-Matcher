@@ -1,0 +1,12 @@
+[theme]
+base = "dark"
+primaryColor = "#45e0c4"
+backgroundColor = "#0a0d13"
+secondaryBackgroundColor = "#121724"
+textColor = "#eaeef6"
+
+[server]
+maxUploadSize = 8          # MB, same limit as the app
+
+[browser]
+gatherUsageStats = false

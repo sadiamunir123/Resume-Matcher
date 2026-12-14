@@ -85,6 +85,8 @@ recommendation is always derived from the final score, so the two never disagree
 ```
 resume-matcher/
 ├── main.py              FastAPI app: routes, security, admin
+├── streamlit_app.py     Streamlit version (for Streamlit Community Cloud)
+├── services.py          shared upload/screen/store helpers used by the Streamlit app
 ├── ai_engine.py         Gemini / Claude / demo providers, prompt, validation, hybrid score
 ├── skills.py            deterministic skill matching (aliases, symbols)
 ├── resume_parser.py     PDF / DOCX / TXT text extraction
@@ -94,7 +96,9 @@ resume-matcher/
 ├── templates/           Jinja2 pages (candidate + admin)
 ├── static/              CSS and JS
 ├── samples/             fictional resumes to try the app with
-├── tests/test_app.py    21 offline tests (pytest)
+├── tests/              31 offline tests (FastAPI + Streamlit, pytest)
+├── app.py               start file for Hugging Face Spaces (python app.py)
+├── .streamlit/          Streamlit theme + secrets example
 ├── Dockerfile, render.yaml, .env.example
 └── docs/screenshots/
 ```
@@ -150,24 +154,41 @@ The tests run offline (demo mode plus a fake AI). They cover:
 
 ## Deploy
 
-### Option A: Hugging Face Spaces (free, good for AI portfolio demos)
+### Option 0: Streamlit Community Cloud (free, easiest)
 
-1. Create a Space and choose **Docker** as the SDK (blank template).
-2. Push this folder to the Space repository. Add this block to the very top of the Space's `README.md`:
-   ```yaml
-   ---
-   title: ResumeMatch AI
-   emoji: 📄
-   colorFrom: green
-   colorTo: gray
-   sdk: docker
-   app_port: 7860
-   ---
+The repo also ships a Streamlit version of the same app (`streamlit_app.py`) that reuses the
+same engine, database and scoring code.
+
+1. Push this folder to a **public GitHub repo**. `.streamlit/secrets.toml` is git-ignored, so keys stay out of it.
+2. Go to <https://share.streamlit.io>, sign in with GitHub and click **Create app → Deploy a public app from GitHub**.
+3. Pick the repo and branch, and set **Main file path** to `streamlit_app.py`.
+4. Open **Advanced settings**: choose Python 3.12 and paste your secrets (see `.streamlit/secrets.toml.example`):
+   ```toml
+   AI_PROVIDER = "gemini"
+   GEMINI_API_KEY = "your-key"
+   ADMIN_USERNAME = "admin"
+   ADMIN_PASSWORD = "a-strong-password"
    ```
+5. Click **Deploy**. The three sample roles are seeded on first start.
+
+Run the Streamlit version locally with `streamlit run streamlit_app.py`.
+
+> Streamlit Cloud's disk is temporary: the SQLite database and uploaded resumes reset when the app
+> restarts or sleeps. For data that survives, set `DATABASE_URL` to a free Postgres database
+> (Neon or Supabase). Uploaded resume files are still temporary; the extracted text and scores live in the database.
+
+### Option A: Hugging Face Spaces (free CPU, no card)
+
+Docker Spaces need a paid plan, so use the free **Gradio** Space type. `app.py` starts this FastAPI
+app on port 7860, the port Hugging Face shows.
+
+1. Create a new Space: choose SDK **Gradio**, template **Blank**, hardware **CPU basic (free)**.
+2. In the Space, open **Files → + Contribute → Upload files**. Upload everything **except
+   `README.md`**: the Space's own README contains its settings, so keep it.
 3. Under **Settings → Variables and secrets**, add the secrets `GEMINI_API_KEY`, `ADMIN_PASSWORD`
    and `SESSION_SECRET`, plus the variables `AI_PROVIDER=gemini` and `HTTPS_ONLY=1`.
    Use `AI_PROVIDER=demo` if you do not want to spend any API quota.
-4. The Space builds the Dockerfile and gives you a public URL.
+4. The Space installs `requirements.txt`, runs `python app.py` and shows the site.
 
 The free Space storage is not permanent. For lasting data, set `DATABASE_URL` to a free Postgres
 database (Neon or Supabase).

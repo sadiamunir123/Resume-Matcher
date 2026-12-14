@@ -438,7 +438,7 @@ textarea { resize: vertical; min-height: 110px; }
 
 /* ---------- v2 additions ---------- */
 .inline-form { display: inline; margin: 0; }
-button.nav-btn { background: transparent; color: var(--text); font: inherit; cursor: pointer; }
+button.nav-btn { background: transparent; color: var(--text); font: inherit; cursor: pointer; appearance: none; -webkit-appearance: none; }
 .demo-banner {
   max-width: 1180px; margin: 14px auto 0; padding: 10px 16px; border-radius: var(--radius);
   border: 1px dashed var(--accent-2); color: var(--accent-2); font-size: 0.85rem;
